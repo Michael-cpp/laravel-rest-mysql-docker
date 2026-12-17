@@ -31,6 +31,10 @@ All requests should send `Accept: application/json`. Everything except `login` r
 | GET    | `/api/goods`        | Paginated list. Query: `search` (name substring), `per_page` (1–100), `page`. |
 | GET    | `/api/goods/{id}`   | A single item, or 404.                                              |
 
+Wrong credentials and invalid parameters return `422` with the errors, a missing or expired
+token returns `401`, and unknown goods return `404`. The old `GET /api/login/{email}/{password}`
+endpoint was removed, because it put passwords in URLs, which end up in server logs.
+
 Tokens expire after `SANCTUM_EXPIRATION` minutes (default 1440). Expired tokens are pruned by the
 scheduler (`php artisan schedule:run`).
 
@@ -44,6 +48,14 @@ TOKEN=$(curl -s -H 'Accept: application/json' \
 curl -s -H 'Accept: application/json' -H "Authorization: Bearer $TOKEN" \
   'http://localhost:8080/api/goods?search=red&per_page=10'
 ```
+
+## Tests
+
+```sh
+docker compose exec php php artisan test
+```
+
+The tests use an in-memory SQLite database, so they don't touch the MySQL data.
 
 ## Development credentials
 
